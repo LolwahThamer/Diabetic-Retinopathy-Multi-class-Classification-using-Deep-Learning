@@ -5,11 +5,21 @@ Deep learning to classify retinal images into **5 severity levels** of diabetic 
 
 Compares **ResNet50**, **EfficientNetB0**, **DenseNet121**, a custom CNN, and a **soft‑voting ensemble**.
 
+## Repository Structure
+
+```
+notebooks/              training and evaluation notebook, written for Kaggle
+images/data/            class distribution and augmentation examples
+images/architectures/   diagrams of the models and the ensemble
+images/results/         confusion matrices, training plots and ROC curves
+requirements.txt        Python packages used in the notebook
+```
+
 ## Dataset
 
 Diabetic Retinopathy 224x224 2019 dataset (fundus images).
 
-![Class distribution](class_distribution.png)
+![Class distribution](images/data/class_distribution.png)
 
 The dataset is imbalanced: “Moderate” DR has the most samples, while “Mild” and “Proliferative DR” are underrepresented. We use **class weights** during training to give higher importance to minority classes, preventing the model from ignoring them.
 
@@ -17,7 +27,7 @@ The dataset is imbalanced: “Moderate” DR has the most samples, while “Mild
 
 ### Data Augmentation
 
-![Augmentation example](augmentation.png)
+![Augmentation example](images/data/augmentation.png)
 
 We apply random horizontal flips, rotations (±10%), zoom, and brightness/contrast adjustments. Augmentation artificially increases dataset diversity, helping the model generalize better and reducing overfitting.
 
@@ -29,25 +39,25 @@ All images are resized to 224×224 pixels (compatible with pre‑trained models)
 
 ### ResNet50
 
-![ResNet50 architecture](resnet50_arch.png)
+![ResNet50 architecture](images/architectures/resnet50_arch.png)
 
 ResNet50 uses residual connections to enable very deep networks without vanishing gradients. The pre‑trained ImageNet weights are frozen, and custom classification heads are added.
 
 ### EfficientNetB0
 
-![EfficientNetB0 architecture](efficientnet_arch.png)
+![EfficientNetB0 architecture](images/architectures/efficientnet_arch.png)
 
 EfficientNetB0 balances depth, width, and resolution for high accuracy with fewer parameters. It is computationally efficient while maintaining strong performance.
 
 ### DenseNet121
 
-![DenseNet121 architecture](densenet_arch.png)
+![DenseNet121 architecture](images/architectures/densenet_arch.png)
 
 DenseNet121 connects each layer to every other layer, promoting feature reuse and strong gradient flow. This dense connectivity helps learn fine-grained retinal features.
 
 ### Ensemble (Soft Voting)
 
-![Ensemble architecture](ensemble_arch.png)
+![Ensemble architecture](images/architectures/ensemble_arch.png)
 
 The ensemble averages predicted probabilities from all four models (ResNet50, EfficientNetB0, DenseNet121, Custom CNN). Soft voting reduces variance and improves robustness.
 
@@ -57,31 +67,31 @@ Each confusion matrix shows true labels vs predicted labels across the five DR s
 
 ### ResNet50
 
-![ResNet50 confusion matrix](cm_resnet50.png)
+![ResNet50 confusion matrix](images/results/cm_resnet50.png)
 
 ResNet50 performs very well on **No_DR** (1776 correct) but confuses **Moderate** with **Mild** (53 cases) and **Proliferate_DR** (43 cases). Adjacent severity levels are occasionally misclassified, which is clinically acceptable as neighboring stages have similar features.
 
 ### EfficientNetB0
 
-![EfficientNetB0 confusion matrix](cm_efficientnet.png)
+![EfficientNetB0 confusion matrix](images/results/cm_efficientnet.png)
 
 Slightly more confusion than ResNet50, especially **Moderate** misclassified as **Mild** (109) and **Severe** (75). Accuracy on **No_DR** remains high (1765), but intermediate classes are harder to separate.
 
 ### DenseNet121
 
-![DenseNet121 confusion matrix](cm_densenet.png)
+![DenseNet121 confusion matrix](images/results/cm_densenet.png)
 
 DenseNet121 correctly classifies 1763 **No_DR** images. **Moderate** DR (753 correct) is often confused with **Mild** (92) and **Severe** (47). Overall, it balances performance across all classes better than EfficientNet.
 
 ### Custom CNN
 
-![Custom CNN confusion matrix](cm_customcnn.png)
+![Custom CNN confusion matrix](images/results/cm_customcnn.png)
 
 The custom model achieves 1727 correct **No_DR** predictions but struggles with **Severe** DR (only 166 correct) and often mistakes **Moderate** for **Proliferate_DR** (106 errors). This indicates the model lacks the representational power of pre‑trained networks.
 
 ### Ensemble
 
-![Ensemble confusion matrix](cm_ensemble.png)
+![Ensemble confusion matrix](images/results/cm_ensemble.png)
 
 The ensemble achieves the best overall performance: **No_DR** (1774 correct), **Moderate** (879), **Mild** (350), **Proliferate_DR** (263), and **Severe** (180). Confusion between classes is minimal, proving that combining models reduces individual weaknesses.
 
@@ -91,25 +101,25 @@ Each plot shows training (blue) and validation (orange) accuracy/loss over epoch
 
 ### ResNet50
 
-![ResNet50 training plots](plots_resnet.png)
+![ResNet50 training plots](images/results/plots_resnet.png)
 
 Training accuracy reaches ~90%, validation accuracy ~81%. The small gap suggests mild overfitting but acceptable generalization. Validation loss stabilizes around 0.5.
 
 ### EfficientNetB0
 
-![EfficientNetB0 training plots](plots_efficientnet.png)
+![EfficientNetB0 training plots](images/results/plots_efficientnet.png)
 
 Training accuracy ~82%, validation ~75%. The 7% gap indicates underfitting or limited capacity. Loss curves show that the model could benefit from more training or fine‑tuning.
 
 ### DenseNet121
 
-![DenseNet121 training plots](plots_densenet.png)
+![DenseNet121 training plots](images/results/plots_densenet.png)
 
 Training accuracy ~84%, validation ~80% – only a 4% gap. Loss values for both training and validation converge around 0.55, indicating excellent generalization with minimal overfitting.
 
 ### Custom CNN
 
-![Custom CNN training plots](plots_customcnn.png)
+![Custom CNN training plots](images/results/plots_customcnn.png)
 
 Training accuracy soars to 97%, but validation accuracy plateaus at 72% after epoch 20. The diverging loss curves (training loss near zero, validation loss high) clearly show the model is memorizing the training set. Stronger regularization or a simpler architecture is needed.
 
@@ -127,7 +137,7 @@ The **ensemble** outperforms every individual model by a large margin (94.1% acc
 
 ## ROC Curves (Ensemble Model)
 
-![Ensemble ROC curves](roc_ensemble.png)
+![Ensemble ROC curves](images/results/roc_ensemble.png)
 
 Each class has its own curve. **No_DR** achieves an almost perfect AUC of 1.00, meaning the model never confuses healthy retinas with any DR stage. **Mild**, **Moderate**, **Severe**, and **Proliferate_DR** all have AUC = 0.99, demonstrating outstanding discriminatory power across all severity levels.
 
